@@ -1,0 +1,149 @@
+2026-12-23 10:02:48,194 INFO friday FRIDAY web application started
+2026-12-23 10:11:18,544 INFO friday Agent execute started: 'hello' (language=auto)
+2026-12-23 10:12:27,418 INFO friday Agent execute completed: agent=conversation task=6a03aa80-3932-4212-a875-67f9815c7154
+2026-12-23 10:13:24,917 INFO friday Agent execute started: 'hey friday open camara' (language=auto)
+2026-12-23 10:19:35,031 INFO friday Agent execute started: 'open the laptop camara' (language=en-IN)
+2026-12-23 10:20:07,002 ERROR friday Agent execute failed: agent=desktop_control task=29def21b-4b92-4a19-a833-c8872c653125 error=Application is not allowlisted.
+2026-12-23 10:22:43,897 INFO friday Agent execute started: 'hey friday' (language=en-IN)
+2026-12-23 10:23:27,947 INFO friday Agent execute completed: agent=conversation task=cb2aafaf-a941-4588-9dcd-a91c1275edb8
+2026-12-23 11:53:29,339 INFO friday FRIDAY web application started
+2026-12-23 11:57:53,488 INFO friday FRIDAY web application started
+2026-12-23 11:58:08,946 INFO friday Agent execute started: 'hey friday' (language=en-IN)
+2026-12-23 11:58:59,936 INFO friday Agent execute completed: agent=conversation task=bff79a99-bcc7-4f17-9023-195b9a6591e2
+2026-12-23 12:01:13,009 INFO friday FRIDAY web application started
+2026-12-23 12:03:57,669 INFO friday Agent execute started: 'hey friday \\' (language=en-IN)
+2026-12-23 12:04:51,765 INFO friday Agent execute completed: agent=conversation task=d421dc1e-fe93-45a8-95c5-910b10b63a66
+2026-12-23 12:16:50,821 INFO friday FRIDAY web application started
+2026-12-23 12:17:05,769 INFO friday Agent execute started: 'hey friday open camara' (language=en-IN)
+2026-12-23 12:32:28,754 INFO friday FRIDAY web application started
+2026-12-23 12:32:47,359 INFO friday Agent execute started: 'friday open camara' (language=en-IN)
+2026-12-23 12:33:12,805 ERROR friday Agent execute failed: agent=desktop_control task=a1ea42d7-aa4b-4327-806f-62b4cba55b1c error=Application is not allowlisted.
+2026-12-23 12:37:54,945 INFO friday FRIDAY web application started
+2026-12-23 12:38:23,261 INFO friday Agent execute started: 'Hey Friday, open camara' (language=en-IN)
+2026-12-23 12:43:19,745 INFO friday Agent execute started: 'Hey Friday, open camara' (language=en-IN)
+2026-12-23 12:45:29,637 INFO friday FRIDAY web application started
+2026-12-23 12:45:48,649 INFO friday Agent execute started: 'Hey Friday, open camara' (language=en-IN)
+2026-12-23 12:45:48,682 ERROR friday Agent execute failed: agent=desktop_control task=4a8fa336-6fdc-4739-ac87-f2e9eb0802a6 error=[WinError 5] Access is denied: 'D:\\jarvis_tamil_v1\\jarvis_tamil_v1\\data\\pending_actions.tmp' -> 'D:\\jarvis_tamil_v1\\jarvis_tamil_v1\\data\\pending_actions.json'
+2026-12-23 12:51:31,916 INFO friday FRIDAY web application started
+2026-12-23 12:52:04,942 INFO friday Agent execute started: 'hey friday open camara' (language=en-IN)
+2026-12-23 12:52:04,987 ERROR friday Agent execute failed: agent=desktop_control task=a24bef64-905e-4ab9-b2ff-3c57c82ba730 error=[WinError 5] Access is denied: 'D:\\jarvis_tamil_v1\\jarvis_tamil_v1\\data\\pending_actions.tmp' -> 'D:\\jarvis_tamil_v1\\jarvis_tamil_v1\\data\\pending_actions.json'
+2026-12-23 12:56:15,593 INFO friday Agent execute started: 'hi friday' (language=en-IN)
+2026-12-23 12:57:04,427 INFO friday Agent execute completed: agent=conversation task=0f527cb9-0c5c-4ac4-9469-393deea6322d
+2026-12-23 12:57:27,981 INFO friday Agent execute started: 'what are the abilities you can do ?' (language=en-IN)
+2026-12-23 12:58:20,035 INFO friday Agent execute completed: agent=conversation task=05af83bd-cf84-41b4-a950-3f68b108281c
+2026-12-23 12:58:58,462 INFO friday Agent execute started: 'need to open amazon site and search low price men shirts' (language=en-IN)
+2026-12-23 12:59:27,848 INFO friday Agent execute completed: agent=web_research task=a0c710c7-a64c-4cd5-b868-912b3f0c874f
+2026-12-23 13:47:00,239 INFO friday FRIDAY web application started
+2026-12-23 13:47:28,349 INFO friday Agent execute started: 'Hi friday search amazon lowest men shirt price' (language=en-IN)
+2026-12-23 13:47:56,328 INFO friday Agent execute completed: agent=web_research task=3fe8d1b5-685b-4c2a-b5b3-ec304e4c634a
+2026-12-23 13:49:15,340 INFO friday Agent execute started: 'hey friday open camera' (language=en-IN)
+2026-12-23 13:49:52,720 INFO friday Agent execute started: 'open window camara' (language=en-IN)
+2026-12-23 13:50:09,668 ERROR friday Agent execute failed: agent=desktop_control task=f5658525-15f7-4f6d-bcf9-e0818ad9d58e error=Application is not allowlisted.
+2026-12-23 14:24:51,337 INFO friday FRIDAY web application started
+2026-12-23 14:25:21,074 INFO friday Agent execute started: 'Hi friday open window camara' (language=en-IN)
+2026-12-23 14:25:50,974 ERROR friday Agent execute failed: agent=desktop_control task=4717decd-57ed-4b56-b50c-f004328de93f error=Application is not allowlisted.
+2026-12-23 14:28:31,690 INFO friday FRIDAY web application started
+2026-12-23 14:28:54,365 INFO friday Voice listen started for 8 seconds
+2026-12-23 14:29:16,874 INFO friday Voice transcription completed: 'எப்படி, OPEN VINDOW CAMERA'
+2026-12-23 14:29:16,911 INFO friday Agent execute started: 'எப்படி, OPEN VINDOW CAMERA' (language=en-IN)
+2026-12-23 14:29:28,517 ERROR friday Agent execute failed: agent=desktop_control task=5a4686f7-7ec5-4fd5-a545-c2e7c647a3d3 error=Application is not allowlisted.
+2026-12-23 14:29:35,776 INFO friday Agent execute started: ', OPEN WINDOW CAMERA' (language=en-IN)
+2026-12-23 14:29:46,682 ERROR friday Agent execute failed: agent=desktop_control task=05b9b9f0-9ca2-414f-947f-5f8491ee0576 error=Application is not allowlisted.
+2026-12-23 14:35:24,625 INFO friday FRIDAY web application started
+2026-12-23 14:35:47,015 INFO friday Agent execute started: 'HI Fridat Open Camera' (language=en-IN)
+2026-12-23 14:36:12,868 ERROR friday Agent execute failed: agent=desktop_control task=afc22702-b93c-44cb-9a73-a2f4d04716aa error=Application is not allowlisted.
+2026-12-23 14:37:54,070 INFO friday FRIDAY web application started
+2026-12-23 14:38:20,108 INFO friday Agent execute started: 'open camera' (language=en-IN)
+2026-12-23 14:38:49,871 INFO friday Agent execute started: 'capture me' (language=en-IN)
+2026-12-23 14:42:07,744 INFO friday FRIDAY web application started
+2026-12-23 14:42:22,797 INFO friday Agent execute started: 'open camara and capture me' (language=en-IN)
+2026-12-23 14:42:22,839 ERROR friday Agent execute failed: agent=desktop_control task=52ae7679-ec42-4110-bd02-e20b0886ca74 error=Missing approved target path.
+2026-12-23 14:44:28,763 INFO friday FRIDAY web application started
+2026-12-23 14:44:44,197 INFO friday Agent execute started: 'open camara and capture me' (language=en-IN)
+2026-12-23 14:49:12,171 INFO friday FRIDAY web application started
+2026-12-23 14:49:45,469 INFO friday Agent execute started: 'amazon lowest men shirt price report and links analysis' (language=en-IN)
+2026-12-23 14:50:30,606 INFO friday Agent execute started: 'amazon lowest men shirt price report and links analysis' (language=en-IN)
+2026-12-23 14:52:32,289 INFO friday Agent execute completed: agent=web_research task=18946cbd-5c80-438f-a209-ba6a9547bb56
+2026-12-23 14:53:23,586 INFO friday Agent execute completed: agent=web_research task=ad34f553-fd97-4f00-8469-03c9eec119ec
+2026-12-23 15:15:04,992 INFO friday FRIDAY web application started
+2026-12-23 15:15:32,225 INFO friday Agent execute started: 'open camera and find objects in front of me' (language=en-IN)
+2026-12-23 15:16:14,812 INFO friday Agent execute started: 'open camera and find objects in front of me' (language=en-IN)
+2026-12-23 15:16:31,688 INFO friday Agent execute started: 'open camera and find objects in front of me' (language=en-IN)
+2026-12-23 15:29:24,550 INFO friday FRIDAY web application started
+2026-12-23 15:30:34,379 INFO friday Agent execute started: 'open camera and find objects in front of me' (language=en-IN)
+2026-12-23 15:31:06,935 INFO friday Agent execute started: 'open camera and find objects in front of me' (language=en-IN)
+2026-12-23 15:31:43,755 INFO friday Agent execute started: 'open camera and find objects in front of me' (language=en-IN)
+2026-12-23 15:35:08,148 INFO friday FRIDAY web application started
+2026-12-23 15:36:10,601 INFO friday Agent execute started: 'open linkedin and search data analyst jobs in coimbatore' (language=en-IN)
+2026-12-23 15:38:50,345 INFO friday Agent execute started: 'open camera and find the object infront of me' (language=en-IN)
+2026-12-23 15:39:20,739 INFO friday Voice listen started for 8 seconds
+2026-12-23 15:40:32,866 INFO friday Agent execute started: 'what is the  coimbatore whether now' (language=en-IN)
+2026-12-23 15:41:01,156 INFO friday Voice transcription completed: ''
+2026-12-23 15:41:34,227 INFO friday Agent execute completed: agent=conversation task=24201a2c-1e2b-4d98-9fc2-b3ae8dc1838d
+2026-12-23 17:34:31,164 INFO friday FRIDAY web application started
+2026-12-23 17:35:44,509 INFO friday Agent execute started: 'extract data analyst jobs in coimbatore on linkedin and save to excel' (language=en-IN)
+2026-12-23 17:40:22,534 INFO friday Agent execute started: '• look at my screen and explain' (language=en-IN)
+2026-12-23 17:43:11,123 INFO friday FRIDAY web application started
+2026-12-23 17:44:00,049 INFO friday Agent execute started: 'extract data analyst jobs in coimbatore on linkedin and save to excel' (language=en-IN)
+2026-12-23 17:44:00,083 ERROR friday Agent execute failed: agent=desktop_control task=28d8d09d-7c46-4757-b047-7787a6a34919 error={'allowed': True, 'requires_approval': False, 'risk': 'low'}
+2026-12-23 17:52:00,687 INFO friday FRIDAY web application started
+2026-12-23 17:52:47,169 INFO friday Agent execute started: 'extract data analyst jobs in coimbatore on linkedin and save to excel' (language=en-IN)
+2026-12-23 17:52:47,195 ERROR friday Agent execute failed: agent=desktop_control task=b5c2a031-5a93-4cb3-80c3-d7d4ad1e9bed error={'allowed': True, 'requires_approval': False, 'risk': 'low'}
+2026-12-23 17:53:48,202 INFO friday FRIDAY web application started
+2026-12-23 17:54:18,074 INFO friday Agent execute started: 'extract data analyst jobs in coimbatore on linkedin and save to excel' (language=en-IN)
+2026-12-23 17:54:18,120 ERROR friday Agent execute failed: agent=desktop_control task=573e1df9-788b-41c2-a4c9-91c8d07ff6cb error={'allowed': True, 'requires_approval': False, 'risk': 'low'}
+2026-12-23 18:06:59,762 INFO friday FRIDAY web application started
+2026-12-23 18:07:42,546 INFO friday Agent execute started: 'extract data analyst jobs in coimbatore on linkedin and save to excel' (language=en-IN)
+2026-12-23 18:07:42,579 ERROR friday Agent execute failed: agent=desktop_control task=bfa921d4-ef90-40e0-994a-20c81185361e error={'allowed': True, 'requires_approval': False, 'risk': 'low'}
+2026-12-23 18:07:50,063 INFO friday Agent execute started: 'extract data analyst jobs in coimbatore on linkedin and save to excel' (language=en-IN)
+2026-12-23 18:07:50,104 ERROR friday Agent execute failed: agent=desktop_control task=610b7088-a92e-40c9-a5ab-d6d844e80c8a error={'allowed': True, 'requires_approval': False, 'risk': 'low'}
+2026-12-23 18:19:34,855 INFO friday FRIDAY web application started
+2026-12-23 18:21:35,713 INFO friday FRIDAY web application started
+2026-12-23 18:22:16,030 INFO friday Agent execute started: 'what is the weather in coimbatore' (language=en-IN)
+2026-12-23 18:22:44,641 ERROR friday Agent execute failed: agent=web_research task=e215b119-4420-4f21-9f26-2eae8653890c error=A search query is required.
+2026-12-23 18:27:38,200 INFO friday FRIDAY web application started
+2026-12-23 18:29:12,034 INFO friday FRIDAY web application started
+2026-12-23 18:31:40,081 INFO friday FRIDAY web application started
+2026-12-23 18:36:38,775 INFO friday FRIDAY web application started
+2026-12-23 18:39:18,236 INFO friday FRIDAY web application started
+2026-12-23 18:40:30,077 INFO friday Agent execute started: 'need to check all features are working' (language=en-IN)
+2026-12-23 18:44:45,067 INFO friday Agent execute started: 'hi friday' (language=en-IN)
+2026-12-23 18:53:25,665 INFO friday FRIDAY web application started
+2026-12-23 18:53:25,665 INFO friday FRIDAY web application started
+2026-12-23 18:53:47,127 INFO friday Agent execute started: 'hi friday' (language=en-IN)
+2026-12-23 18:54:42,656 INFO friday Agent execute completed: agent=conversation task=47cbdc1d-71aa-4a57-9ac6-875c1735818b
+2026-12-23 18:56:29,181 INFO friday Agent execute started: 'what is the weather in coimbatore' (language=en-IN)
+2026-12-23 18:57:09,164 INFO friday Agent execute started: 'use as per your convenient' (language=en-IN)
+2026-12-23 18:59:17,242 INFO friday FRIDAY web application started
+2026-12-23 19:00:02,391 INFO friday FRIDAY web application started
+2026-12-23 19:01:08,833 INFO friday Agent execute started: 'hey friday how are you' (language=en-IN)
+2026-12-23 19:01:47,068 INFO friday Agent execute completed: agent=conversation task=b95a1158-4271-4cf5-963f-975a1e02d4d6
+2026-12-23 19:02:18,036 INFO friday Agent execute started: 'what is the weather in coimbatore, and extract data analyst jobs in coimbatore on linkedin and save to excel' (language=en-IN)
+2026-12-23 19:02:59,775 INFO friday Agent execute started: 'what is the weather in coimbatore' (language=en-IN)
+2026-12-23 19:03:58,741 INFO friday FRIDAY web application started
+2026-12-23 19:04:24,647 INFO friday Agent execute started: 'Hi friday what is whether in coimbatore' (language=en-IN)
+2026-12-23 19:05:23,264 INFO friday Agent execute completed: agent=conversation task=b7926ff4-d3cc-426a-be78-f63987e78d88
+2026-12-23 19:06:33,364 INFO friday Agent execute started: 'what is the condition of weather|whether|wether|temp|temperature|forecast|climate|rain in coimbatore' (language=en-IN)
+2026-12-23 19:06:51,255 INFO friday FRIDAY web application started
+2026-12-23 19:07:22,996 INFO friday Agent execute started: 'what is the whether condition in coimbatore' (language=en-IN)
+2026-12-23 19:07:58,989 INFO friday Agent execute started: 'what is the weather in coimbatore, and extract data analyst jobs in coimbatore on linkedin and save to excel' (language=en-IN)
+2026-12-23 19:09:17,950 INFO friday FRIDAY web application started
+2026-12-23 19:09:17,998 INFO friday Agent execute started: 'what is the weather in coimbatore, and extract data analyst jobs in coimbatore on linkedin and save to excel' (language=en-IN)
+2026-12-23 19:10:31,545 INFO friday FRIDAY web application started
+2026-12-23 19:10:31,586 INFO friday Agent execute started: 'what is the weather in coimbatore, and extract data analyst jobs in coimbatore on linkedin and save to excel' (language=en-IN)
+2026-12-23 19:10:31,610 ERROR friday Agent execute failed: agent=desktop_control task=f0497c3d-ee30-4ab3-9b2c-850b30f5ff94 error=Unsupported desktop action.
+2026-12-23 19:10:32,972 INFO friday FRIDAY web application started
+2026-12-23 19:11:11,252 INFO friday Agent execute started: 'what is the weather in coimbatore, and extract data analyst jobs in coimbatore on linkedin and save to excel' (language=en-IN)
+2026-12-23 19:11:11,298 ERROR friday Agent execute failed: agent=desktop_control task=390eed0e-8b51-40c4-8ed5-aaddd928205d error=Unsupported desktop action.
+2026-12-23 19:15:11,706 INFO friday FRIDAY web application started
+2026-12-23 19:15:11,751 INFO friday Agent execute started: 'what is the weather in coimbatore, and extract data analyst jobs in coimbatore on linkedin and save to excel' (language=en-IN)
+2026-12-23 19:15:11,769 ERROR friday Agent execute failed: agent=desktop_control task=2b46e0e7-8880-420d-b178-b6f1519c42a6 error=Unsupported desktop action.
+2026-12-23 19:15:13,117 INFO friday FRIDAY web application started
+2026-12-23 19:18:18,601 INFO friday FRIDAY web application started
+2026-12-23 19:18:18,638 INFO friday Agent execute started: 'what is the weather in coimbatore, and extract data analyst jobs in coimbatore on linkedin and save to excel' (language=en-IN)
+2026-12-23 19:18:18,654 ERROR friday Agent execute failed: agent=desktop_control task=7129d66b-63d9-4f8d-8ba6-c940c0b0c80d error=Unsupported desktop action.
+2026-12-23 19:18:20,057 INFO friday FRIDAY web application started
+2026-12-23 19:19:20,151 INFO friday FRIDAY web application started
+2026-12-23 19:19:20,179 INFO friday Agent execute started: 'what is the weather in coimbatore, and extract data analyst jobs in coimbatore on linkedin and save to excel' (language=en-IN)
+2026-12-23 19:19:20,201 ERROR friday Agent execute failed: agent=desktop_control task=d551de2b-318b-47bf-9f6f-9db4df4d958b error=Unsupported desktop action.
+2026-12-23 19:19:21,564 INFO friday FRIDAY web application started

@@ -1,0 +1,27 @@
+# Virtual environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Environment secrets
+.env
+
+# Personal data (job tracker, memory, skills - don't push your real data)
+data/*.json
+data/*.xlsx
+data/*.wav
+
+# Generated code output
+generated_code/
+
+# OS junk
+.DS_Store
+Thumbs.db
+.env.*
+data/captures/
+data/backups/
+data/chrome_admin_profile/
+data/models/*.pt

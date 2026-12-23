@@ -1,0 +1,462 @@
+"""Central Phase 1 intent router for FRIDAY."""
+
+import json
+import re
+from typing import Dict, Optional
+
+import ollama
+
+
+class AgentRouter:
+    VALID_AGENTS = {
+        "conversation",
+        "web_research",
+        "browser_control",
+        "document_analysis",
+        "tnreginet",
+        "desktop_control",
+        "coding_assistant",
+        "image_generation",
+        "file_management",
+    }
+
+    AGENT_TOOLS = {
+        "conversation": {"answer"},
+        "web_research": {"search_web"},
+        "browser_control": {"open_url"},
+        "desktop_control": {"open_app", "open_folder", "open_url"},
+        "document_analysis": {"analyze_document"},
+        "tnreginet": {"tnreginet_research"},
+        "coding_assistant": {"modify_source"},
+        "file_management": {"list_files"},
+        "image_generation": {"generate_image"},
+    }
+
+    APP_ALIASES = {
+        "camera": "camera",
+        "camara": "camera",
+        "webcam": "camera",
+        "camera app": "camera",
+        "windows camera": "camera",
+        "chrome": "chrome",
+        "google chrome": "chrome",
+        "edge": "edge",
+        "microsoft edge": "edge",
+        "notepad": "notepad",
+        "calculator": "calculator",
+        "calc": "calculator",
+        "explorer": "explorer",
+        "file explorer": "explorer",
+        "vscode": "vscode",
+        "vs code": "vscode",
+        "visual studio code": "vscode",
+        "code": "vscode",
+        "word": "word",
+        "excel": "excel",
+        "powerpoint": "powerpoint",
+        "terminal": "terminal",
+        "powershell": "terminal",
+        "settings": "settings",
+    }
+
+    FOLDERS = {
+        "downloads",
+        "documents",
+        "desktop",
+        "pictures",
+        "videos",
+    }
+
+    def __init__(self, model: str, host: str):
+        self.model = model
+        self.host = host
+
+    @staticmethod
+    def _remove_wake_phrase(text: str) -> str:
+        """Remove FRIDAY or JARVIS wake phrases."""
+
+        text = str(text or "").strip()
+
+        pattern = (
+            r"^(?:(?:hey|hi|hello|ok|okay)\s+)?"
+            r"(?:friday|jarvis)\b[\s,!.:-]*"
+        )
+
+        return re.sub(
+            pattern,
+            "",
+            text,
+            count=1,
+            flags=re.IGNORECASE,
+        ).strip()
+
+    def classify(self, text: str, language: str = "auto") -> Dict:
+        text = str(text or "").strip()
+
+        if not text:
+            return {
+                "success": False,
+                "needs_clarification": True,
+                "agent": None,
+                "tool": None,
+                "payload": {},
+                "confidence": 0.0,
+                "message": "What would you like FRIDAY to do?",
+            }
+
+        cleaned_text = self._remove_wake_phrase(text)
+
+        if not cleaned_text:
+            cleaned_text = "hello"
+
+        deterministic = self._deterministic(cleaned_text)
+
+        if deterministic is not None:
+            return deterministic
+
+        prompt = f"""Classify the user request for a local Windows AI agent.
+
+Return only valid JSON with exactly these keys:
+agent, tool, payload, confidence, needs_clarification.
+
+Valid agent values: {sorted(self.VALID_AGENTS)}
+
+Valid tool values:
+answer, search_web, open_url, open_app, open_folder,
+analyze_document, tnreginet_research, modify_source,
+list_files, generate_image.
+
+Rules:
+- conversation for normal chat.
+- browser_control for opening URLs.
+- web_research for internet research.
+- desktop_control for approved laptop applications or folders.
+- coding_assistant for source code work.
+- document_analysis for PDF or document questions.
+- tnreginet for public TNREGINET procedures, encumbrance
+  certificates, guideline values, or property registration.
+- image_generation for creating images.
+- file_management for local file operations.
+- Important or modifying actions must use an approval tool payload.
+- If intent is unclear, needs_clarification must be true.
+- Never generate arbitrary shell commands.
+
+For desktop applications:
+- Use agent desktop_control.
+- Use tool open_app.
+- Put the application name in payload.app.
+- Camera, camara, and webcam mean camera.
+
+User language: {language}
+User request: {cleaned_text}
+"""
+
+        try:
+            response = ollama.Client(host=self.host).chat(
+                model=self.model,
+                messages=[
+                    {
+                        "role": "user",
+                        "content": prompt,
+                    }
+                ],
+                think=False,
+                stream=False,
+                options={
+                    "temperature": 0.05,
+                    "num_ctx": 2048,
+                    "num_predict": 180,
+                    "top_p": 0.8,
+                },
+            )
+
+            content = response["message"]["content"]
+            parsed = self._parse_json(content)
+
+            return self.validate(parsed)
+
+        except Exception as error:
+            return {
+                "success": False,
+                "needs_clarification": True,
+                "agent": None,
+                "tool": None,
+                "payload": {},
+                "confidence": 0.0,
+                "message": (
+                    "I could not classify the request because "
+                    f"Ollama is unavailable: {error}"
+                ),
+            }
+
+    def _deterministic(self, text: str) -> Optional[Dict]:
+        """Recognize known commands without calling Ollama."""
+
+        normalized = text.lower().strip()
+        normalized = re.sub(r"\s+", " ", normalized)
+
+        # Camera commands, including common misspellings.
+        camera_pattern = (
+            r"^(?:open|launch|start|show)\s+"
+            r"(?:(?:the|my)\s+)?"
+            r"(?:camera|camara|webcam|camera app|windows camera)"
+            r"\s*[.!?]?$"
+        )
+
+        if re.match(camera_pattern, normalized):
+            return self.validate({
+                "agent": "desktop_control",
+                "tool": "open_app",
+                "payload": {
+                    "app": "camera",
+                    "reason": "Open the Windows Camera application.",
+                },
+                "confidence": 0.99,
+                "needs_clarification": False,
+            })
+
+        # Tamil Camera commands.
+        if (
+            re.search(r"கேமரா|காமிரா|கேமராவை", normalized)
+            and re.search(r"திற|திறக்க|ஓபன்", normalized)
+        ):
+            return self.validate({
+                "agent": "desktop_control",
+                "tool": "open_app",
+                "payload": {
+                    "app": "camera",
+                    "reason": "Open the Windows Camera application.",
+                },
+                "confidence": 0.99,
+                "needs_clarification": False,
+            })
+
+        # TNREGINET.
+        if re.search(
+            r"\b(tnreginet|encumbrance certificate|guideline value|"
+            r"property registration|registration procedure)\b",
+            normalized,
+        ):
+            query = re.sub(
+                r"\b(explain|tell me about|research|look up)\b",
+                "",
+                text,
+                flags=re.IGNORECASE,
+            ).strip()
+
+            return self.validate({
+                "agent": "tnreginet",
+                "tool": "tnreginet_research",
+                "payload": {
+                    "query": query or text,
+                },
+                "confidence": 0.99,
+                "needs_clarification": False,
+            })
+
+        # Document analysis.
+        document_context = re.search(
+            r"\b(documents?|pdfs?|docx|spreadsheets?|uploaded file|"
+            r"this file|document library|registration date|"
+            r"property document|missing details|missing information|"
+            r"inconsisten)\b",
+            normalized,
+        )
+
+        if document_context:
+            if re.search(r"\bcompare\b", normalized):
+                operation = "compare"
+            elif re.search(r"\b(read|extract)\b", normalized):
+                operation = "read"
+            else:
+                operation = "answer"
+
+            return self.validate({
+                "agent": "document_analysis",
+                "tool": "analyze_document",
+                "payload": {
+                    "operation": operation,
+                    "question": text,
+                },
+                "confidence": 0.96,
+                "needs_clarification": False,
+            })
+
+        # Browser URLs.
+        url_match = re.search(
+            r"https?://[^\s]+",
+            text,
+            flags=re.IGNORECASE,
+        )
+
+        if url_match:
+            return self.validate({
+                "agent": "browser_control",
+                "tool": "open_url",
+                "payload": {
+                    "url": url_match.group(0),
+                },
+                "confidence": 0.99,
+                "needs_clarification": False,
+            })
+
+        # Web research.
+        research_pattern = (
+            r"\b(search|find|look up|browse|research|compare|"
+            r"analyse|analyze|detailed report|prepare a report)\b|"
+            r"(தேடு|ஆய்வு|ஒப்பிடு|இணையத்தில்)"
+        )
+
+        if re.search(research_pattern, normalized):
+            query = re.sub(
+                r"^(search for|search|find|look up|browse|research|"
+                r"prepare a detailed report about|prepare a report about|"
+                r"compare|தேடு|ஆய்வு|ஒப்பிடு|இணையத்தில்)\s*",
+                "",
+                text,
+                flags=re.IGNORECASE,
+            ).strip()
+
+            return self.validate({
+                "agent": "web_research",
+                "tool": "search_web",
+                "payload": {
+                    "query": query or text,
+                },
+                "confidence": 0.99,
+                "needs_clarification": False,
+            })
+
+        # Approved desktop applications and folders.
+        app_match = re.fullmatch(
+            r"(?:open|launch|start|show|திற)\s+"
+            r"(?:(?:the|my)\s+)?"
+            r"(.+?)\s*[.!?]?",
+            normalized,
+        )
+
+        if app_match:
+            requested = app_match.group(1).strip()
+
+            if requested in self.APP_ALIASES:
+                app_name = self.APP_ALIASES[requested]
+
+                return self.validate({
+                    "agent": "desktop_control",
+                    "tool": "open_app",
+                    "payload": {
+                        "app": app_name,
+                    },
+                    "confidence": 0.99,
+                    "needs_clarification": False,
+                })
+
+            if requested in self.FOLDERS:
+                return self.validate({
+                    "agent": "desktop_control",
+                    "tool": "open_folder",
+                    "payload": {
+                        "folder": requested,
+                    },
+                    "confidence": 0.99,
+                    "needs_clarification": False,
+                })
+
+        return None
+
+    @staticmethod
+    def _parse_json(content: str) -> Dict:
+        content = str(content).strip()
+
+        content = re.sub(
+            r"^```(?:json)?",
+            "",
+            content,
+            flags=re.IGNORECASE,
+        ).strip()
+
+        content = re.sub(r"```$", "", content).strip()
+
+        start = content.find("{")
+        end = content.rfind("}")
+
+        if start >= 0 and end >= start:
+            content = content[start:end + 1]
+
+        return json.loads(content)
+
+    def validate(self, classification: Dict) -> Dict:
+        if not isinstance(classification, dict):
+            return {
+                "success": False,
+                "needs_clarification": True,
+                "agent": None,
+                "tool": None,
+                "payload": {},
+                "confidence": 0.0,
+                "message": "The request classification was invalid.",
+            }
+
+        agent = classification.get("agent")
+        tool = classification.get("tool")
+        payload = classification.get("payload")
+        confidence = classification.get("confidence", 0)
+        needs_clarification = bool(
+            classification.get("needs_clarification", False)
+        )
+
+        if agent not in self.VALID_AGENTS:
+            needs_clarification = True
+
+        if not isinstance(payload, dict):
+            payload = {}
+
+        try:
+            confidence = float(confidence)
+        except (TypeError, ValueError):
+            confidence = 0.0
+
+        valid_tools = {
+            "answer",
+            "search_web",
+            "open_url",
+            "open_app",
+            "open_folder",
+            "analyze_document",
+            "tnreginet_research",
+            "modify_source",
+            "list_files",
+            "
+        }
+
+        if tool not in valid_tools:
+            needs_clarification = True
+
+        if (
+            agent in self.AGENT_TOOLS
+            and tool not in self.AGENT_TOOLS[agent]
+        ):
+            needs_clarification = True
+
+        if needs_clarification or confidence < 0.55:
+            return {
+                "success": False,
+                "needs_clarification": True,
+                "agent": None,
+                "tool": None,
+                "payload": {},
+                "confidence": confidence,
+                "message": (
+                    "Please clarify which agent or action "
+                    "you want FRIDAY to use."
+                ),
+            }
+
+        return {
+            "success": True,
+            "needs_clarification": False,
+            "agent": agent,
+            "tool": tool,
+            "payload": payload,
+            "confidence": confidence,
+        }

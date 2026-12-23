@@ -1,0 +1,338 @@
+"""Central Phase 1 intent router for FRIDAY."""
+
+import json
+import re
+from typing import Dict, Optional
+
+import ollama
+
+
+class AgentRouter:
+    VALID_AGENTS = {
+        "conversation",
+        "web_research",
+        "browser_control",
+        "document_analysis",
+        "tnreginet",
+        "desktop_control",
+        "coding_assistant",
+        "image_generation",
+        "file_management",
+    }
+
+    AGENT_TOOLS = {
+        "conversation": {"answer"},
+        "web_research": {"search_web"},
+        "browser_control": {"open_url"},
+        "desktop_control": {"open_app", "open_folder", "open_url"},
+        "document_analysis": {"analyze_document"},
+        "tnreginet": {"tnreginet_research"},
+        "coding_assistant": {"modify_source"},
+        "file_management": {"list_files"},
+        "image_generation": {"generate_image"},
+    }
+
+    APP_ALIASES = {
+        "camera": "camera",
+        "camara": "camera",
+        "webcam": "camera",
+        "camera app": "camera",
+        "windows camera": "camera",
+        "chrome": "chrome",
+        "google chrome": "chrome",
+        "edge": "edge",
+        "microsoft edge": "edge",
+        "notepad": "notepad",
+        "calculator": "calculator",
+        "calc": "calculator",
+        "explorer": "explorer",
+        "file explorer": "explorer",
+        "vscode": "vscode",
+        "vs code": "vscode",
+        "visual studio code": "vscode",
+        "code": "vscode",
+        "word": "word",
+        "microsoft word": "word",
+        "excel": "excel",
+        "microsoft excel": "excel",
+        "powerpoint": "powerpoint",
+        "terminal": "terminal",
+        "powershell": "terminal",
+        "settings": "settings",
+    }
+
+    FOLDER_ALIASES = {
+        "downloads": "downloads",
+        "documents": "documents",
+        "desktop": "desktop",
+        "pictures": "pictures",
+        "videos": "videos",
+    }
+
+    def __init__(self, model: str, host: str):
+        self.model = model
+        self.host = host
+
+    @staticmethod
+    def _remove_wake_phrase(text: str) -> str:
+        """Remove FRIDAY/JARVIS wake phrases from commands."""
+
+        text = str(text or "").strip()
+
+        pattern = (
+            r"^(?:(?:hey|hi|hello|ok|okay)\s+)?"
+            r"(?:friday|f\.?\s*r\.?\s*i\.?\s*d\.?\s*a\.?\s*y\.?|jarvis)"
+            r"\s*[,!:.\-]*\s*"
+        )
+
+        for _ in range(2):
+            cleaned = re.sub(
+                pattern,
+                "",
+                text,
+                count=1,
+                flags=re.IGNORECASE,
+            ).strip()
+
+            if cleaned == text:
+                break
+
+            text = cleaned
+
+        return text
+
+    @staticmethod
+    def _normalize(text: str) -> str:
+        text = str(text or "").lower().strip()
+        text = re.sub(r"\s+", " ", text)
+        return text
+
+    def classify(self, text: str, language: str = "auto") -> Dict:
+        text = str(text or "").strip()
+
+        if not text:
+            return {
+                "success": False,
+                "needs_clarification": True,
+                "agent": None,
+                "tool": None,
+                "payload": {},
+                "confidence": 0.0,
+                "message": "What would you like FRIDAY to do?",
+            }
+
+        # Remove wake phrases before intent classification.
+        cleaned_text = self._remove_wake_phrase(text)
+
+        if not cleaned_text:
+            cleaned_text = "hello"
+
+        # First try deterministic routing.
+        deterministic = self._deterministic(cleaned_text)
+
+        if deterministic is not None:
+            return deterministic
+
+        prompt = f"""Classify the user request for a local Windows AI agent.
+
+Return only valid JSON with exactly these keys:
+agent, tool, payload, confidence, needs_clarification.
+
+Valid agent values:
+{sorted(self.VALID_AGENTS)}
+
+Valid tool values:
+answer, search_web, open_url, open_app, open_folder,
+analyze_document, tnreginet_research, modify_source,
+list_files, generate_image.
+
+Rules:
+- conversation for normal chat.
+- browser_control for opening URLs.
+- web_research for internet research.
+- desktop_control for approved laptop applications and folders.
+- coding_assistant for source code work.
+- document_analysis for document questions.
+- tnreginet for public TNREGINET procedures.
+- image_generation for creating images.
+- file_management for local file operations.
+- Important or modifying actions must use an approval tool payload.
+- If intent is unclear, needs_clarification must be true.
+
+For desktop applications:
+- Use agent desktop_control.
+- Use tool open_app.
+- Put the approved application name in payload.app.
+- Camera, camara and webcam mean camera.
+- Never generate shell commands.
+
+User language: {language}
+User request: {cleaned_text}
+"""
+
+        try:
+            response = ollama.Client(host=self.host).chat(
+                model=self.model,
+                messages=[
+                    {
+                        "role": "user",
+                        "content": prompt,
+                    }
+                ],
+                think=False,
+                stream=False,
+                options={
+                    "temperature": 0.05,
+                    "num_ctx": 2048,
+                    "num_predict": 180,
+                    "top_p": 0.8,
+                },
+            )
+
+            content = response["message"]["content"]
+            parsed = self._parse_json(content)
+
+            return self.validate(parsed)
+
+        except Exception as error:
+            return {
+                "success": False,
+                "needs_clarification": True,
+                "agent": None,
+                "tool": None,
+                "payload": {},
+                "confidence": 0.0,
+                "message": (
+                    "I could not classify the request because "
+                    f"Ollama is unavailable: {error}"
+                ),
+            }
+
+    def _deterministic(self, text: str) -> Optional[Dict]:
+        normalized = self._normalize(
+            self._remove_wake_phrase(text)
+        )
+
+        # --------------------------------------------------
+        # Desktop application commands
+        # --------------------------------------------------
+
+        app_match = re.fullmatch(
+            r"(?:open|launch|start|show|திற|திறக்கவும்)"
+            r"\s+(?:(?:the|my)\s+)?(.+?)"
+            r"(?:\s+please)?[.!?]?",
+            normalized,
+            flags=re.IGNORECASE,
+        )
+
+        if app_match:
+            requested_app = app_match.group(1).strip()
+
+            app_name = self.APP_ALIASES.get(requested_app)
+
+            if app_name:
+                return self.validate({
+                    "agent": "desktop_control",
+                    "tool": "open_app",
+                    "payload": {
+                        "app": app_name,
+                        "reason": (
+                            f"User requested opening {app_name}."
+                        ),
+                    },
+                    "confidence": 0.99,
+                    "needs_clarification": False,
+                })
+
+            folder_name = self.FOLDER_ALIASES.get(
+                requested_app
+            )
+
+            if folder_name:
+                return self.validate({
+                    "agent": "desktop_control",
+                    "tool": "open_folder",
+                    "payload": {
+                        "folder": folder_name,
+                    },
+                    "confidence": 0.99,
+                    "needs_clarification": False,
+                })
+
+        # --------------------------------------------------
+        # Tamil Camera commands
+        # --------------------------------------------------
+
+        if re.search(
+            r"(?:கேமரா|காமிரா|கேமராவை)",
+            normalized,
+        ) and re.search(
+            r"(?:திற|திறக்க|ஓபன்)",
+            normalized,
+        ):
+            return self.validate({
+                "agent": "desktop_control",
+                "tool": "open_app",
+                "payload": {
+                    "app": "camera",
+                    "reason": "User requested opening Camera.",
+                },
+                "confidence": 0.99,
+                "needs_clarification": False,
+            })
+
+        # --------------------------------------------------
+        # TNREGINET
+        # --------------------------------------------------
+
+        if re.search(
+            r"\b(tnreginet|encumbrance certificate|"
+            r"guideline value|property registration|"
+            r"registration procedure)\b",
+            normalized,
+        ):
+            query = re.sub(
+                r"\b(explain|tell me about|research|look up)\b",
+                "",
+                text,
+                flags=re.IGNORECASE,
+            ).strip()
+
+            return self.validate({
+                "agent": "tnreginet",
+                "tool": "tnreginet_research",
+                "payload": {
+                    "query": query or text,
+                },
+                "confidence": 0.99,
+                "needs_clarification": False,
+            })
+
+        # --------------------------------------------------
+        # Document analysis
+        # --------------------------------------------------
+
+        document_context = re.search(
+            r"\b(documents?|pdfs?|docx|spreadsheets?|"
+            r"uploaded file|this file|document library|"
+            r"registration date|property document|"
+            r"missing details|missing information|"
+            r"inconsisten)\b",
+            normalized,
+        )
+
+        if document_context:
+            operation = (
+                "compare"
+                if re.search(r"\bcompare\b", normalized)
+                else "read"
+                if re.search(r"\b(read|extract)\b", normalized)
+                else "answer"
+            )
+
+            return self.validate({
+                "agent": "document_analysis",
+                "tool": "analyze_document",
+                "payload": {
+                    "operation": operation,
+                    "

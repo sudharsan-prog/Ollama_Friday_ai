@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ta">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FRIDAY — Tamil AI Agent</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <main class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">F</div>
+        <div>
+          <h1>FRIDAY</h1>
+          <p>Tamil AI Assistant</p>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Main navigation">
+        <button class="nav-button active" data-section="command" type="button"><span class="nav-icon">◉</span><span>Command Centre</span></button>
+        <button class="nav-button" data-section="research" type="button"><span class="nav-icon">⌕</span><span>Web Research</span></button>
+        <button class="nav-button" data-section="documents" type="button"><span class="nav-icon">▤</span><span>Document Intelligence</span></button>
+        <button class="nav-button" data-section="property" type="button"><span class="nav-icon">⌂</span><span>Property Intelligence</span></button>
+        <button class="nav-button" data-section="desktop" type="button"><span class="nav-icon">▦</span><span>Desktop Control</span></button>
+        <button class="nav-button" data-section="image" type="button"><span class="nav-icon">◇</span><span>AI Image Studio</span></button>
+        <button class="nav-button" data-section="code" type="button"><span class="nav-icon">&lt;/&gt;</span><span>Code Intelligence</span></button>
+        <button class="nav-button" data-section="memory" type="button"><span class="nav-icon">◫</span><span>Memory</span></button>
+        <button class="nav-button" data-section="settings" type="button"><span class="nav-icon">⚙</span><span>Settings</span></button>
+        <button class="nav-button" data-section="chat" type="button"><span class="nav-icon">💬</span><span>Chat</span></button>
+      </nav>
+
+      <section id="agent-panel" class="agent-panel" aria-live="polite">
+        <div class="agent-panel-title">Agent Activity</div>
+        <small id="selected-agent">Selected: Friday</small>
+        <div id="pending-actions" class="approval-list"><span class="muted">No pending actions</span></div>
+        <div id="activity-history" class="activity-list"></div>
+        <div id="research-status" class="research-status"><span class="muted">No research active</span></div>
+        <div id="document-status" class="research-status"><span class="muted">Document index loading...</span></div>
+        <div id="agent-trace-status" class="research-status"><span class="muted">Recent agent runs loading...</span></div>
+      </section>
+
+      <div class="system-card">
+        <span class="status-dot"></span>
+        <div>
+          <strong>System Online</strong>
+          <small id="model-name">Loading model...</small>
+        </div>
+      </div>
+    </aside>
+
+    <section class="workspace">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">LOCAL PERSONAL ASSISTANT</p>
+          <h2 id="section-title">Chat with FRIDAY</h2>
+        </div>
+        <div class="topbar-actions">
+          <label class="language-control" for="language-select">
+            <span>Language</span>
+            <select id="language-select" aria-label="Response language">
+              <option value="auto">Auto</option>
+              <option value="ta-IN">Tamil</option>
+              <option value="en-IN">English</option>
+              <option value="tanglish">Tanglish</option>
+            </select>
+          </label>
+          <label class="language-control" for="report-format">
+            <span>Report</span>
+            <select id="report-format" aria-label="Research report format">
+              <option value="none">None</option>
+              <option value="markdown">Markdown</option>
+              <option value="txt">TXT</option>
+              <option value="docx">DOCX</option>
+              <option value="pdf">PDF</option>
+            </select>
+          </label>
+          <button id="speak-toggle" class="voice-button" type="button" aria-label="Start voice recognition">
+            <span class="mic">🎤</span>
+            <span id="voice-label">Speak</span>
+          </button>
+        </div>
+      </header>
+
+      <section id="chat-section" class="content-section active">
+        <div id="messages" class="messages" aria-live="polite">
+          <article class="message assistant">
+            <div class="avatar">F</div>
+            <div class="bubble">வணக்கம்! நான் FRIDAY. Tamil, English அல்லது Tanglishல் பேசலாம்.</div>
+          </article>
+        </div>
+
+        <form id="chat-form" class="composer">
+          <input id="chat-input" type="text" autocomplete="off" placeholder="Type or speak your message...">
+          <button id="send-button" type="submit" aria-label="Send message">➤</button>
+        </form>
+      </section>
+
+      <section id="command-section" class="content-section active command-section">
+        <div class="command-grid">
+          <section class="hud-panel reactor-panel">
+            <div class="panel-heading"><span>CORE INTELLIGENCE</span><b id="reactor-status">IDLE</b></div>
+            <canvas id="reactor-canvas" width="560" height="560" aria-label="FRIDAY central reactor"></canvas>
+            <div class="reactor-readout"><strong id="reactor-progress">0%</strong><span id="reactor-agent">FRIDAY STANDBY</span></div>
+          </section>
+
+          <section class="hud-panel monitor-panel">
+            <div class="panel-heading"><span>SYSTEM TELEMETRY</span><b>LIVE</b></div>
+            <div class="metric-grid" id="system-metrics"></div>
+          </section>
+
+          <section class="hud-panel agents-panel">
+            <div class="panel-heading"><span>AGENT MONITOR</span><b id="agent-total">8 SYSTEMS</b></div>
+            <div id="agent-monitor" class="agent-monitor-grid"></div>
+          </section>
+
+          <section class="hud-panel approval-panel">
+            <div class="panel-heading"><span>APPROVAL CENTRE</span><b id="approval-count">0 PENDING</b></div>
+            <div id="approval-centre" class="approval-centre"></div>
+          </section>
+
+          <section class="hud-panel event-panel">
+            <div class="panel-heading"><span>LIVE EVENT STREAM</span><b>REALTIME</b></div>
+            <div id="event-stream" class="event-stream" aria-live="polite"></div>
+          </section>
+
+          <form id="command-form" class="command-composer">
+            <div class="command-prefix">FRIDAY //</div>
+            <input id="command-input" autocomplete="off" placeholder="Enter command or ask FRIDAY…">
+            <button type="button" id="command-mic" aria-label="Enable microphone">◉</button>
+            <button type="submit" aria-label="Execute command">EXECUTE</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="research-section" class="content-section page-section">
+        <div class="page-header"><div><p>PUBLIC INFORMATION / LIVE SOURCES</p><h3>Web Research</h3></div></div>
+        <form id="research-form" class="page-search"><input id="research-query" placeholder="Research a topic…"><button>Start research</button></form>
+        <div id="research-results" class="page-results"></div>
+      </section>
+
+      <section id="property-section" class="content-section page-section">
+        <div class="page-header"><div><p>TNREGINET / PUBLIC DOMAIN</p><h3>Property Intelligence</h3></div></div>
+        <form id="property-form" class="page-search"><input id="property-query" placeholder="Search registration procedure or guideline values…"><button>Research</button></form>
+        <div id="property-results" class="page-results"></div>
+      </section>
+
+      <section id="desktop-section" class="content-section page-section">
+        <div class="page-header"><div><p>WINDOWS CONTROL / APPROVAL REQUIRED</p><h3>Desktop Control</h3></div></div>
+        <div class="desktop-grid">
+          <button class="desktop-action" data-action="open_app" data-app="chrome">OPEN CHROME</button>
+          <button class="desktop-action" data-action="open_app" data-app="vscode">OPEN VS CODE</button>
+          <button class="desktop-action" data-action="open_app" data-app="explorer">OPEN EXPLORER</button>
+          <button class="desktop-action" data-action="capture_screenshot">SCREENSHOT</button>
+          <form id="folder-search-form" class="folder-search"><input id="folder-search-path" placeholder="Approved folder path"><input id="folder-search-pattern" placeholder="File name pattern"><button>Search</button></form>
+        </div>
+      </section>
+
+      <section id="image-section" class="content-section page-section"><div class="page-header"><div><p>VISUAL GENERATION</p><h3>AI Image Studio</h3></div></div><div class="coming-soon">Image generation agent is registered but not enabled. No external provider is contacted.</div></section>
+      <section id="code-section" class="content-section page-section"><div class="page-header"><div><p>SANDBOXED DEVELOPMENT</p><h3>Code Intelligence</h3></div></div><div class="coming-soon">Code intelligence is a safety-bound placeholder. Arbitrary shell execution and unrestricted source modification are disabled.</div></section>
+      <section id="memory-section" class="content-section page-section"><div class="page-header"><div><p>LOCAL SESSION DATA</p><h3>Memory &amp; Sessions</h3></div></div><div id="memory-content" class="memory-layout"></div></section>
+      <section id="settings-section" class="content-section page-section"><div class="page-header"><div><p>CONFIGURATION / LOCAL FIRST</p><h3>Settings</h3></div></div><div id="settings-content" class="settings-grid"></div></section>
+    </section>
+  </main>
+
+  <script src="/static/js/command-centre.js"></script>
+</body>
+</html>

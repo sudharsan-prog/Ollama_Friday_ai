@@ -1,0 +1,28 @@
+{
+  "id": "e5c1d3e0-4b9e-4c83-9291-ecc07e747d21",
+  "objective": "amazon lowest men shirt price report and links analysis",
+  "status": "completed",
+  "selected_agent": "Lucky - Internet Research",
+  "queries": [
+    "amazon lowest men shirt price report and links analysis",
+    "current lowest prices for men's shirts on amazon with product links",
+    "analysis of amazon's lowest men shirt prices and product links",
+    "amazon men's shirt price comparison and link analysis"
+  ],
+  "websites_visited": [
+    "https://www.amazon.in/",
+    "https://www.amazon.in/stores/Home/page/F406DA97-A41F-4396-B494-23C4F95051C4",
+    "https://www.amazon.com/",
+    "https://www.amazon.com/gp/css/homepage.html",
+    "https://amc.amazon.com/"
+  ],
+  "sources_collected": 1,
+  "analysis_progress": "completed",
+  "report_status": "completed",
+  "report_files": [
+    "D:\\jarvis_tamil_v1\\jarvis_tamil_v1\\data\\reports\\amazon-lowest-men-shirt-price-report-and-links-analysis-20261223-145232.md"
+  ],
+  "errors": [],
+  "started_at": "2026-12-23T14:49:45",
+  "completed_at": "2026-12-23T14:52:32"
+}

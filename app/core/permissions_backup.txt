@@ -1,0 +1,140 @@
+"""Permission manager for FRIDAY desktop and external actions."""
+
+import json
+import os
+import uuid
+from datetime import datetime
+from pathlib import Path
+from typing import Dict, Optional
+
+
+class PermissionManager:
+    ALLOWED_APPS = {
+    "chrome",
+    "edge",
+    "notepad",
+    "calculator",
+    "explorer",
+    "code",
+    "vscode",
+    "word",
+    "excel",
+    "powerpoint",
+    "terminal",
+    "settings",
+    "camera",
+}
+    ALLOWED_FOLDERS = {"downloads", "documents", "desktop", "pictures", "videos"}
+
+    def __init__(self, log_path: Optional[Path] = None):
+        base = Path(__file__).resolve().parents[2]
+        self.log_path = log_path or (base / "data" / "execution_history.json")
+        self.pending_path = (self.log_path.parent / "pending_actions.json") if log_path is not None else (base / "data" / "pending_actions.json")
+        self.log_path.parent.mkdir(parents=True, exist_ok=True)
+
+    def _read(self, path: Path) -> list:
+        try:
+            if path.exists():
+                value = json.loads(path.read_text(encoding="utf-8"))
+                return value if isinstance(value, list) else []
+        except Exception:
+            pass
+        return []
+
+    def _write(self, path: Path, value: list) -> None:
+        temporary = path.with_suffix(".tmp")
+        temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding="utf-8")
+        temporary.replace(path)
+
+    def validate_action(self, action: str, payload: Dict) -> Optional[str]:
+        action = str(action).strip().lower()
+        allowed_actions = {"open_app", "open_folder", "browser_search", "open_url", "modify_source", "delete_file", "install_package", "run_script", "send_external", "create_folder", "create_file", "read_file", "search_directory", "capture_screenshot", "get_system_info", "run_project"}
+        if action not in allowed_actions:
+            return "Unknown or invalid action."
+
+        if action == "open_app":
+            app_name = str(payload.get("app", "")).strip().lower()
+            if app_name not in self.ALLOWED_APPS:
+                return "Application is not allowlisted."
+        if action == "open_folder":
+            folder = str(payload.get("folder", "")).strip().lower()
+            if folder not in self.ALLOWED_FOLDERS:
+                return "Folder is not allowlisted."
+        if action in {"open_url", "browser_search"}:
+            if not str(payload.get("query") or payload.get("url") or "").strip():
+                return "Missing browser target."
+        if action in {"create_folder", "create_file", "read_file", "search_directory", "capture_screenshot"}:
+            if not str(payload.get("path") or payload.get("folder") or payload.get("directory") or "").strip():
+                return "Missing approved target path."
+        if action in {"run_project", "run_script", "modify_source", "delete_file", "install_package"}:
+            return "Unregistered or unsupported consequential action."
+        return None
+
+    def request_action(self, action: str, payload: Dict, reason: str = "") -> Dict:
+        validation_error = self.validate_action(action, payload)
+        if validation_error:
+            return {"success": False, "error": validation_error}
+
+        pending = self._read(self.pending_path)
+        record = {
+            "id": str(uuid.uuid4()),
+            "action": action,
+            "payload": payload,
+            "reason": reason,
+            "status": "pending",
+            "created_at": datetime.now().isoformat(timespec="seconds"),
+        }
+        pending.append(record)
+        pending = pending[-100:]
+        self._write(self.pending_path, pending)
+        self._log("pending", record)
+        return {"success": True, "pending": record}
+
+    def list_pending(self) -> list:
+        return [item for item in self._read(self.pending_path) if item.get("status") == "pending"]
+
+    def get_action(self, action_id: str) -> Optional[Dict]:
+        for item in self._read(self.pending_path):
+            if item.get("id") == action_id:
+                return item
+        return None
+
+    def approve(self, action_id: str) -> Dict:
+        pending = self._read(self.pending_path)
+        for item in pending:
+            if item.get("id") == action_id:
+                item["status"] = "approved"
+                item["resolved_at"] = datetime.now().isoformat(timespec="seconds")
+                self._write(self.pending_path, pending)
+                self._log("approved", item)
+                return {"success": True, "action": item}
+        return {"success": False, "error": "Pending action not found."}
+
+    def reject(self, action_id: str) -> Dict:
+        pending = self._read(self.pending_path)
+        for item in pending:
+            if item.get("id") == action_id:
+                item["status"] = "rejected"
+                item["resolved_at"] = datetime.now().isoformat(timespec="seconds")
+                remaining = [candidate for candidate in pending if candidate.get("id") != action_id]
+                self._write(self.pending_path, remaining)
+                self._log("rejected", item)
+                return {"success": True, "action": item}
+        return {"success": False, "error": "Pending action not found."}
+
+    def cancel(self, action_id: str) -> Dict:
+        return self.reject(action_id)
+
+    def history(self, limit: int = 50) -> list:
+        return self._read(self.log_path)[-limit:][::-1]
+
+    def _log(self, status: str, record: Dict) -> None:
+        history = self._read(self.log_path)
+        history.append({
+            "id": record["id"],
+            "action": record["action"],
+            "payload": record["payload"],
+            "status": status,
+            "timestamp": datetime.now().isoformat(timespec="seconds"),
+        })
+        self._write(self.log_path, history[-500:])

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FRIDAY — Command Centre</title>
+  <link rel="stylesheet" href="/static/css/command_centre.css">
+</head>
+<body>
+  <div class="scanlines"></div>
+  <main class="jarvis-shell">
+    <header class="topbar">
+      <div class="brand-lockup">
+        <div class="brand-hex"><span>F</span></div>
+        <div><strong>F.R.I.D.A.Y.</strong><small>PERSONAL AI OPERATING SYSTEM</small></div>
+      </div>
+      <div class="clock"><strong id="clock-time">10:32:27</strong><small id="clock-date">WEDNESDAY, 23 DECEMBER 2026</small></div>
+      <nav class="top-nav" aria-label="Main navigation">
+        <button class="top-tab active" data-view="command"><span>◉</span> COMMAND CENTRE</button>
+        <button class="top-tab" data-view="research"><span>⌕</span> AI CORE</button>
+        <button class="top-tab" data-view="documents"><span>▤</span> DOCUMENTS</button>
+        <button class="top-tab" data-view="settings"><span>⚙</span> SETTINGS</button><a href="/admin" target="_blank" style="margin-left:10px;padding:6px 14px;border:1px solid #38bdf8;border-radius:999px;color:#38bdf8;text-decoration:none;font-size:12px">ADMIN FIX</a>
+      </nav>
+      <div class="top-status"><span class="online-dot"></span><div><b>SYSTEM ONLINE</b><small id="top-model">qwen3:8b</small></div></div>
+    </header>
+
+    <section class="hud-grid">
+      <aside class="left-column">
+        <section class="hud-card system-card">
+          <div class="card-title"><span>SYSTEM OVERVIEW</span><small>REAL-TIME</small></div>
+          <div class="system-metrics" id="system-metrics"><div class="ring-metric"><b>--%</b><span>CPU</span></div></div>
+        </section>
+
+        <section class="hud-card">
+          <div class="card-title"><span>CONNECTED MODULES</span><small id="module-count">8 ONLINE</small></div>
+          <div id="module-list" class="module-list"></div>
+        </section>
+
+        <section class="hud-card">
+          <div class="card-title"><span>APPROVAL CENTRE</span><small id="approval-count">0 PENDING</small></div>
+          <div id="approval-list" class="approval-list"><div class="empty">No pending approvals</div></div>
+        </section>
+      </aside>
+
+      <section class="centre-column view active" id="command-view">
+        <div class="reactor-stage">
+          <canvas id="reactor-canvas" width="720" height="720"></canvas>
+          <div class="core-name"><small>F.R.I.D.A.Y.</small><strong>AI CORE</strong><span id="core-status">STANDBY</span></div>
+          <div class="state-rail">
+            <button data-state="LISTENING">◉ <span>LISTENING</span></button>
+            <button data-state="THINKING">◌ <span>THINKING</span></button>
+            <button data-state="SEARCHING">⌕ <span>SEARCHING</span></button>
+            <button data-state="EXECUTING">▱ <span>EXECUTING</span></button>
+            <button data-state="COMPLETED">✓ <span>COMPLETED</span></button>
+          </div>
+        </div>
+        <div class="voice-console">
+          <button id="voice-mic" class="core-mic" title="Voice command">◉</button>
+          <div><small id="reactor-agent">FRIDAY CORE</small><strong id="reactor-status">STANDBY</strong></div>
+          <div class="waveform" id="waveform" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <aside class="right-column">
+        <section class="hud-card tasks-card">
+          <div class="card-title"><span>ACTIVE TASKS</span><small id="task-count">0 ACTIVE</small></div>
+          <div id="task-list" class="task-list"><div class="empty">No active tasks</div></div>
+        </section>
+
+        <section class="hud-card operations-card">
+          <div class="card-title"><span>CURRENT OPERATIONS</span><small>LIVE</small></div>
+          <div id="operation-list" class="operation-list"><div class="empty">Waiting for a request</div></div>
+        </section>
+
+        <section class="hud-card event-card">
+          <div class="card-title"><span>LIVE EVENTS</span><small>REAL-TIME</small></div>
+          <div id="event-stream" class="event-stream"><div class="empty">Connecting event stream…</div></div>
+        </section>
+      </aside>
+
+      <section class="view utility-view" id="research-view">
+        <div class="utility-head"><p>PUBLIC INTERNET / LOCAL ANALYSIS</p><h2>AI Research</h2></div>
+        <form id="research-form" class="utility-form"><input id="research-query" placeholder="Research a topic with public sources…"><button>START RESEARCH</button></form>
+        <pre id="research-output" class="utility-output">No active research.</pre>
+      </section>
+
+      <section class="view utility-view" id="documents-view">
+        <div class="utility-head"><p>LOCAL DOCUMENT INTELLIGENCE</p><h2>Private Document Library</h2></div>
+        <div class="document-layout">
+          <aside><form id="document-upload-form"><input id="document-file" type="file" accept=".pdf,.docx,.xlsx,.csv,.txt"><button>UPLOAD</button></form><div id="document-list" class="document-list"></div></aside>
+          <main><form id="document-question-form" class="utility-form"><input id="document-question" placeholder="Ask the indexed documents…"><button>SEARCH</button></form><pre id="document-output" class="utility-output">Select or upload a document.</pre></main>
+        </div>
+      </section>
+
+      <section class="view utility-view" id="settings-view">
+        <div class="utility-head"><p>LOCAL CONFIGURATION</p><h2>Settings</h2></div>
+        <div id="settings-grid" class="settings-grid"></div>
+      </section>
+
+      <form id="command-form" class="command-console">
+        <button type="button" id="bottom-mic" class="bottom-mic">◉</button>
+        <input id="command-input" autocomplete="off" placeholder="Say 'Hey FRIDAY' or enter a command…">
+        <button type="submit" class="submit-command">EXECUTE</button>
+      </form>
+    </section>
+  </main>
+  <script src="/static/js/command_centre.js"></script>
+</body>
+</html>
